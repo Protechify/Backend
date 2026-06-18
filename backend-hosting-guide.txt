@@ -1,0 +1,178 @@
+BACKEND HOSTING GUIDE - Vehicle Rental Management
+==================================================
+Spring Boot 3.2.4 | Java 17 | Maven | MySQL
+
+This guide covers how to host the backend separately from the frontend.
+
+TABLE OF CONTENTS
+1. Prerequisites
+2. Environment Variables
+3. Option A: Railway (easiest - config already exists)
+4. Option B: Render
+5. Option C: Heroku
+6. Option D: VPS (DigitalOcean, AWS EC2, etc.)
+7. CORS & Configuration Notes
+
+==================================================
+1. PREREQUISITES
+==================================================
+- A MySQL database host (e.g., Aiven, PlanetScale, AWS RDS, or any hosted MySQL)
+- A GitHub repository containing the backend code
+- For Heroku: Heroku CLI installed
+- For VPS: SSH access to the server
+
+==================================================
+2. ENVIRONMENT VARIABLES
+==================================================
+These MUST be set on your hosting platform:
+
+  DB_URL      = jdbc:mysql://<host>:<port>/<database_name>
+  DB_USERNAME = <your_mysql_username>
+  DB_PASSWORD = <your_mysql_password>
+  PORT        = 8080 (optional, defaults to 8080)
+
+==================================================
+3. OPTION A: RAILWAY (Recommended - Easiest)
+==================================================
+A railway.json file is already included.
+
+Steps:
+  1. Push the backend folder to a GitHub repository
+  2. Go to https://railway.app and sign in
+  3. Click "New Project" -> "Deploy from GitHub repo"
+  4. Select your backend repository
+  5. Go to the "Variables" tab and add:
+     - DB_URL
+     - DB_USERNAME
+     - DB_PASSWORD
+     - PORT (optional)
+  6. Railway will auto-detect and build using Nixpacks
+  7. It will run: java -jar target/vrbs-backend-1.0.0.jar
+  8. Your backend will be available at the Railway-generated URL
+
+==================================================
+4. OPTION B: RENDER
+==================================================
+Steps:
+  1. Push the backend folder to a GitHub repository
+  2. Go to https://render.com and sign in
+  3. Click "New +" -> "Web Service"
+  4. Connect your GitHub repository
+  5. Configure:
+     - Name: vrbs-backend
+     - Environment: Java
+     - Build Command: mvn clean package -DskipTests
+     - Start Command: java -jar target/vrbs-backend-1.0.0.jar
+  6. Add Environment Variables (same as section 2)
+  7. Select plan (Free tier available)
+  8. Click "Create Web Service"
+
+==================================================
+5. OPTION C: HEROKU
+==================================================
+Steps:
+  1. Create a file called "system.properties" in the backend root folder
+     with the content:
+       java.runtime.version=17
+
+  2. Create a file called "Procfile" (no extension) in the backend root folder
+     with the content:
+       web: java -jar target/vrbs-backend-1.0.0.jar
+
+  3. Optionally set the JAR name in pom.xml by adding inside the
+     <build><plugins> section:
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-jar-plugin</artifactId>
+         <configuration>
+           <finalName>vrbs-backend</finalName>
+         </configuration>
+       </plugin>
+
+  4. In terminal:
+       heroku login
+       heroku create vrbs-backend
+       heroku config:set DB_URL=<value>
+       heroku config:set DB_USERNAME=<value>
+       heroku config:set DB_PASSWORD=<value>
+       git push heroku main
+
+==================================================
+6. OPTION D: VPS (DigitalOcean, AWS EC2, Linode)
+==================================================
+Steps:
+  1. SSH into your server
+  2. Install:
+       - Java 17 (e.g., sudo apt install openjdk-17-jdk)
+       - Maven (e.g., sudo apt install maven)
+       - MySQL client (to verify DB connection)
+
+  3. Clone your repository:
+       git clone <your-repo-url>
+
+  4. Build:
+       cd backend
+       mvn clean package -DskipTests
+
+  5. Run:
+       export DB_URL=jdbc:mysql://<host>:<port>/<database_name>
+       export DB_USERNAME=<username>
+       export DB_PASSWORD=<password>
+       export PORT=8080
+
+       nohup java -jar target/vrbs-backend-1.0.0.jar > app.log 2>&1 &
+
+  6. (Recommended) Use systemd to keep it running:
+       sudo nano /etc/systemd/system/vrbs-backend.service
+       ------------------------------------------------
+       [Unit]
+       Description=VRBS Backend
+       After=network.target
+
+       [Service]
+       User=<your-user>
+       Environment="DB_URL=<value>"
+       Environment="DB_USERNAME=<value>"
+       Environment="DB_PASSWORD=<value>"
+       Environment="PORT=8080"
+       ExecStart=/usr/bin/java -jar /path/to/target/vrbs-backend-1.0.0.jar
+       Restart=always
+
+       [Install]
+       WantedBy=multi-user.target
+       ------------------------------------------------
+       sudo systemctl daemon-reload
+       sudo systemctl start vrbs-backend
+       sudo systemctl enable vrbs-backend
+
+  7. (Recommended) Set up Nginx as reverse proxy:
+       sudo apt install nginx
+       sudo nano /etc/nginx/sites-available/vrbs-backend
+       ------------------------------------------------
+       server {
+           listen 80;
+           server_name your-domain.com;
+
+           location / {
+               proxy_pass http://localhost:8080;
+               proxy_set_header Host $host;
+               proxy_set_header X-Real-IP $remote_addr;
+               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+               proxy_set_header X-Forwarded-Proto $scheme;
+           }
+       }
+       ------------------------------------------------
+       sudo ln -s /etc/nginx/sites-available/vrbs-backend /etc/nginx/sites-enabled/
+       sudo nginx -t
+       sudo systemctl reload nginx
+
+==================================================
+7. CORS & CONFIGURATION NOTES
+==================================================
+- CORS is already configured in src/main/java/com/vrbs/config/CorsConfig.java
+  to allow all origins - this is correct for separate frontend/backend hosting.
+- The application.properties file uses environment variables for database
+  credentials (DB_URL, DB_USERNAME, DB_PASSWORD).
+- Default port is 8080, overridable via the PORT environment variable.
+- If your hosting platform provides HTTPS (Railway, Render, Heroku do), no
+  additional SSL setup is needed in the backend.

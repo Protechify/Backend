@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - VRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body data-page="customers">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-auto col-md-2 px-0 sidebar d-none d-md-block">
+                <div class="p-3">
+                    <h5 class="text-white mb-4"><i class="bi bi-truck"></i> VRM Admin</h5>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                        <a class="nav-link active" href="customers.html"><i class="bi bi-people"></i> Customers</a>
+                        <a class="nav-link" href="vehicles.html"><i class="bi bi-car-front"></i> Vehicles</a>
+                        <a class="nav-link" href="bookings.html"><i class="bi bi-calendar-check"></i> Bookings</a>
+                        <a class="nav-link" href="billing.html"><i class="bi bi-receipt"></i> Billing</a>
+                        <hr class="text-white-50">
+                        <a class="nav-link text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Logout</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="col main-content">
+                <nav class="d-md-none navbar navbar-dark bg-dark mb-3 rounded">
+                    <div class="container-fluid">
+                        <span class="navbar-brand"><i class="bi bi-truck"></i> VRM Admin</span>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="mobileNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link" href="customers.html">Customers</a></li>
+                                <li class="nav-item"><a class="nav-link" href="vehicles.html">Vehicles</a></li>
+                                <li class="nav-item"><a class="nav-link" href="bookings.html">Bookings</a></li>
+                                <li class="nav-item"><a class="nav-link" href="billing.html">Billing</a></li>
+                                <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="logout()">Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Customer Management</h4>
+                    <button class="btn btn-primary" onclick="resetCustomerForm()" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        <i class="bi bi-plus-lg"></i> Add Customer
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Address</th>
+                                        <th>License</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody">
+                                    <tr><td colspan="7" class="text-center py-4 text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerModalTitle">Add Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerForm">
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" name="firstName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" name="lastName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" name="address" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Driver License Number</label>
+                            <input type="text" class="form-control" name="license" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCustomer()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

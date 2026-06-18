@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - VRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body data-page="billing">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-auto col-md-2 px-0 sidebar d-none d-md-block">
+                <div class="p-3">
+                    <h5 class="text-white mb-4"><i class="bi bi-truck"></i> VRM Admin</h5>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                        <a class="nav-link" href="customers.html"><i class="bi bi-people"></i> Customers</a>
+                        <a class="nav-link" href="vehicles.html"><i class="bi bi-car-front"></i> Vehicles</a>
+                        <a class="nav-link" href="bookings.html"><i class="bi bi-calendar-check"></i> Bookings</a>
+                        <a class="nav-link active" href="billing.html"><i class="bi bi-receipt"></i> Billing</a>
+                        <hr class="text-white-50">
+                        <a class="nav-link text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Logout</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="col main-content">
+                <nav class="d-md-none navbar navbar-dark bg-dark mb-3 rounded">
+                    <div class="container-fluid">
+                        <span class="navbar-brand"><i class="bi bi-truck"></i> VRM Admin</span>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="mobileNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link" href="customers.html">Customers</a></li>
+                                <li class="nav-item"><a class="nav-link" href="vehicles.html">Vehicles</a></li>
+                                <li class="nav-item"><a class="nav-link" href="bookings.html">Bookings</a></li>
+                                <li class="nav-item"><a class="nav-link" href="billing.html">Billing</a></li>
+                                <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="logout()">Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+
+                <h4 class="mb-4">Billing Management</h4>
+
+                <div class="card mb-4">
+                    <div class="card-header">Generate Invoice</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="invoiceBookingId" placeholder="Enter Booking ID">
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select" id="paymentMode">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Online Transfer">Online Transfer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-success w-100" onclick="generateInvoice()">
+                                    <i class="bi bi-receipt"></i> Generate Invoice
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">All Invoices</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice ID</th>
+                                        <th>Booking ID</th>
+                                        <th>Days</th>
+                                        <th>Amount</th>
+                                        <th>Payment Date</th>
+                                        <th>Mode</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoicesTableBody">
+                                    <tr><td colspan="6" class="text-center py-4 text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
